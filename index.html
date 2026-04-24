@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Event Management</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 700px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      color: white;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .form-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+    }
+
+    input::placeholder {
+      color: #555;
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #ff7eb3;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff4e91;
+      transform: scale(1.03);
+    }
+
+    h2 {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .event {
+      background: rgba(255,255,255,0.9);
+      color: black;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    .event:hover {
+      transform: translateY(-5px);
+    }
+
+    .event span {
+      display: block;
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .delete-btn {
+      margin-top: 10px;
+      background: #ff4d4d;
+    }
+
+    .delete-btn:hover {
+      background: #cc0000;
+    }
+
+    @media(max-width: 500px) {
+      .form-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎓 Event Manager</h1>
+
+  <div class="form-group">
+    <input type="text" id="name" placeholder="Event Name">
+    <input type="date" id="date">
+    <input type="time" id="time">
+    <input type="text" id="location" placeholder="Location">
+  </div>
+
+  <button onclick="addEvent()">➕ Add Event</button>
+
+  <h2>📅 Your Events</h2>
+  <div id="eventList"></div>
+</div>
+
+<script>
+  let events = JSON.parse(localStorage.getItem("events")) || [];
+
+  function addEvent() {
+    let name = document.getElementById("name").value;
+    let date = document.getElementById("date").value;
+    let time = document.getElementById("time").value;
+    let location = document.getElementById("location").value;
+
+    if (!name || !date || !time || !location) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    let event = { name, date, time, location };
+    events.push(event);
+
+    localStorage.setItem("events", JSON.stringify(events));
+
+    displayEvents();
+
+    document.getElementById("name").value = "";
+    document.getElementById("date").value = "";
+    document.getElementById("time").value = "";
+    document.getElementById("location").value = "";
+  }
+
+  function displayEvents() {
+    let list = document.getElementById("eventList");
+    list.innerHTML = "";
+
+    events.forEach((e, index) => {
+      let div = document.createElement("div");
+      div.className = "event";
+
+      div.innerHTML = `
+        <span><b>📌 ${e.name}</b></span>
+        <span>📅 ${e.date}</span>
+        <span>⏰ ${e.time}</span>
+        <span>📍 ${e.location}</span>
+        <button class="delete-btn" onclick="deleteEvent(${index})">Delete</button>
+      `;
+
+      list.appendChild(div);
+    });
+  }
+
+  function deleteEvent(index) {
+    events.splice(index, 1);
+    localStorage.setItem("events", JSON.stringify(events));
+    displayEvents();
+  }
+
+  displayEvents();
+</script>
+
+</body>
+</html>
